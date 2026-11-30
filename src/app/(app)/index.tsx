@@ -1,1 +1,5 @@
-export { MenuScreen as default } from '@/screens/menu';
+import { MenuScreen } from '@/screens/menu';
+
+export default function Menu() {
+	return <MenuScreen />;
+}

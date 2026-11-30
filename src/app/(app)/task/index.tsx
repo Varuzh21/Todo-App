@@ -1,1 +1,5 @@
-export { TaskBehindScheduleScreen as default } from '@/screens/task';
+import { TaskBehindScheduleScreen } from '@/screens/task';
+
+export default function TaskBehindSchedule() {
+	return <TaskBehindScheduleScreen />;
+}

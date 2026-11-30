@@ -32,7 +32,7 @@ export function ProfileHeader({ imageUrl }: ProfileHeaderProps) {
 			>
 				<View style={styles.toolbar}>
 					<View style={styles.logoBadge}>
-						<Logo width={24} height={24} style={styles.logo} />
+						<Logo orientation='horizontal' iconSize={24} />
 					</View>
 				</View>
 			</View>
@@ -72,11 +72,6 @@ const styles = StyleSheet.create({
 		paddingHorizontal: 8,
 		borderRadius: 6,
 		backgroundColor: PALETTE.white,
-	},
-	logo: {
-		flexDirection: 'row',
-		alignItems: 'center',
-		gap: 6,
 	},
 	avatar: {
 		width: AVATAR_SIZE,

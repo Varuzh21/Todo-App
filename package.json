@@ -38,7 +38,11 @@
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.6.6",
+		"@testing-library/react-native": "^14.1.0",
+		"@types/jest": "30.0.0",
 		"@types/react": "~19.3.0",
+		"jest": "~30.5.2",
+		"jest-expo": "~58.0.16",
 		"typescript": "~6.0.3"
 	},
 	"scripts": {
@@ -49,7 +53,11 @@
 		"format": "biome format --write",
 		"check": "biome check",
 		"check:fix": "biome check --write",
-		"typecheck": "tsc --noEmit"
+		"typecheck": "tsc --noEmit",
+		"test": "jest"
 	},
-	"private": true
+	"private": true,
+	"jest": {
+		"preset": "jest-expo"
+	}
 }

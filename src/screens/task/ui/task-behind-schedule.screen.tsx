@@ -1,5 +1,5 @@
-import { TaskList } from '@/widgets/task-list';
+import { StatusTaskList } from '@/widgets/task-list';
 
 export function TaskBehindScheduleScreen() {
-	return <TaskList status='behind-schedule' />;
+	return <StatusTaskList status='behind-schedule' />;
 }

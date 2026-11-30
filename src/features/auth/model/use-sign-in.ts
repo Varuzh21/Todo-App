@@ -11,6 +11,23 @@ export function useSignIn() {
 	const signInMutation = useMutation({
 		mutationFn: login,
 		onSuccess: startSession,
+		onError: error => {
+			if (!__DEV__) {
+				return;
+			}
+
+			if (!isAxiosError(error)) {
+				console.warn('Sign in failed', error.message);
+				return;
+			}
+
+			if (!error.response) {
+				console.warn('Sign in failed: no response', error.message);
+				return;
+			}
+
+			console.warn('Sign in failed with status', error.response.status);
+		},
 	});
 
 	const { error } = signInMutation;

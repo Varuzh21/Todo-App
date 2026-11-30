@@ -1,5 +1,7 @@
 import { QueryClient } from '@tanstack/react-query';
 
+import { setupFocusManager } from './focus-manager';
+
 export const queryClient = new QueryClient({
 	defaultOptions: {
 		queries: {
@@ -9,3 +11,5 @@ export const queryClient = new QueryClient({
 		mutations: { retry: 0 },
 	},
 });
+
+setupFocusManager();

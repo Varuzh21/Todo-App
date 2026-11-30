@@ -1,8 +1,6 @@
 import { memo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-
 import { COLORS, FONTS, PALETTE } from '@/shared/config/theme';
-
 import type { Task } from '../model/task-schema';
 
 interface TaskCardProps extends Pick<Task, 'title' | 'isCompleted'> {

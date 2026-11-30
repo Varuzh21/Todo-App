@@ -1,1 +1,5 @@
-export { ProfileScreen as default } from '@/screens/profile';
+import { ProfileScreen } from '@/screens/profile';
+
+export default function Profile() {
+	return <ProfileScreen />;
+}

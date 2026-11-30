@@ -1,1 +1,5 @@
-export { CalendarScreen as default } from '@/screens/calendar';
+import { CalendarScreen } from '@/screens/calendar';
+
+export default function Calendar() {
+	return <CalendarScreen />;
+}

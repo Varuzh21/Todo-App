@@ -1,1 +1,5 @@
-export { WelcomeScreen as default } from '@/screens/welcome';
+import { WelcomeScreen } from '@/screens/welcome';
+
+export default function Welcome() {
+	return <WelcomeScreen />;
+}

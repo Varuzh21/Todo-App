@@ -5,17 +5,10 @@ import { Pressable, StyleSheet, Text } from 'react-native';
 
 import { COLORS, FONTS, PALETTE } from '@/shared/config/theme';
 
-interface DateFieldProps {
-	label: string;
-	value: Date;
-	onChange: (date: Date) => void;
-	isDisabled?: boolean;
-	maximumDate?: Date;
-}
+import type { DateFieldProps } from './date-field-props';
 
 const DISPLAY_FORMAT = 'MMM d, yyyy';
 
-// Android shows the picker as a dialog that opens on mount, so it is mounted only while open.
 export function DateField({
 	label,
 	value,

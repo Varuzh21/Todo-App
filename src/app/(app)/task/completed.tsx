@@ -1,1 +1,5 @@
-export { TaskCompletedScreen as default } from '@/screens/task';
+import { TaskCompletedScreen } from '@/screens/task';
+
+export default function TaskCompleted() {
+	return <TaskCompletedScreen />;
+}

@@ -1,5 +1,5 @@
-import { TaskList } from '@/widgets/task-list';
+import { StatusTaskList } from '@/widgets/task-list';
 
 export function TaskUpcomingScreen() {
-	return <TaskList status='upcoming' />;
+	return <StatusTaskList status='upcoming' />;
 }

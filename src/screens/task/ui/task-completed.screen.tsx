@@ -1,5 +1,5 @@
-import { TaskList } from '@/widgets/task-list';
+import { StatusTaskList } from '@/widgets/task-list';
 
 export function TaskCompletedScreen() {
-	return <TaskList status='completed' />;
+	return <StatusTaskList status='completed' />;
 }

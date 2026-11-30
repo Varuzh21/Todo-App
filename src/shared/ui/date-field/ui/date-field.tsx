@@ -3,13 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { COLORS, FONTS, PALETTE } from '@/shared/config/theme';
 
-interface DateFieldProps {
-	label: string;
-	value: Date;
-	onChange: (date: Date) => void;
-	isDisabled?: boolean;
-	maximumDate?: Date;
-}
+import type { DateFieldProps } from './date-field-props';
 
 export function DateField({
 	label,
