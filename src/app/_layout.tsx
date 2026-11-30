@@ -1,13 +1,16 @@
 import { QueryClientProvider } from '@tanstack/react-query';
+
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
 
 import { SessionProvider, useSession } from '@/entities/session';
+
 import { queryClient } from '@/shared/api';
 import { FONT_SOURCES } from '@/shared/config/font-sources';
+
+export { ErrorScreen as ErrorBoundary } from '@/screens/error';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -33,9 +36,7 @@ export default function RootLayout() {
 function RootNavigator() {
 	const { isSignedIn } = useSession();
 
-	useEffect(() => {
-		SplashScreen.hideAsync();
-	}, []);
+	SplashScreen.hideAsync();
 
 	return (
 		<Stack screenOptions={{ headerShown: false }}>

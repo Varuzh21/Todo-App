@@ -34,6 +34,5 @@ export function useCreateTask() {
 		isPending: createTaskMutation.isPending,
 		isSuccess: createTaskMutation.isSuccess,
 		isError: createTaskMutation.isError,
-		reset: createTaskMutation.reset,
 	};
 }

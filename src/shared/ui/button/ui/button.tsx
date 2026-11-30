@@ -31,7 +31,7 @@ export function Button({
 			) : (
 				<Fragment>
 					{icon}
-					{label && <Text style={styles.label}>{label}</Text>}
+					{label ? <Text style={styles.label}>{label}</Text> : null}
 				</Fragment>
 			)}
 		</Pressable>

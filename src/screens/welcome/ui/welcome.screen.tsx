@@ -6,8 +6,18 @@ import { COLORS, FONTS, PALETTE } from '@/shared/config/theme';
 import { Button } from '@/shared/ui/button';
 import { Logo } from '@/shared/ui/logo';
 
+const ONBOARDING_PAGE_COUNT = 3;
+const ONBOARDING_PAGES = Array.from(
+	{ length: ONBOARDING_PAGE_COUNT },
+	(_, index) => index,
+);
+
 export function WelcomeScreen() {
 	const router = useRouter();
+
+	function openSignIn() {
+		router.push('/sign-in');
+	}
 
 	return (
 		<SafeAreaView style={styles.container}>
@@ -19,8 +29,8 @@ export function WelcomeScreen() {
 							Welcome to a whole new world of scheduling made easier
 						</Text>
 					</View>
-					<View style={styles.pagination}>
-						{Array.from({ length: 3 }, (_, index) => index).map(index => (
+					<View aria-hidden style={styles.pagination}>
+						{ONBOARDING_PAGES.map(index => (
 							<View
 								key={index}
 								style={[styles.dot, index === 0 && styles.activeDot]}
@@ -28,7 +38,7 @@ export function WelcomeScreen() {
 						))}
 					</View>
 				</View>
-				<Button label='Get Started' onPress={() => router.push('/sign-in')} />
+				<Button label='Get Started' onPress={openSignIn} />
 			</View>
 		</SafeAreaView>
 	);

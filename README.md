@@ -72,6 +72,7 @@ Use any [DummyJSON test user](https://dummyjson.com/users). Sign in with the **u
 | `bun run typecheck` | Check types                       |
 | `bun run check`     | Check linting and formatting      |
 | `bun run check:fix` | Fix linting and formatting issues |
+| `bun run test`      | Run the Jest tests                |
 
 Install packages with `bunx expo install <package>`, so their versions match the Expo SDK.
 
@@ -113,4 +114,4 @@ Updates use the `fingerprint` runtime version, so they only reach builds with th
 
 - Tasks can't be edited or deleted yet.
 - The profile photo can't be changed yet.
-- There are no automated tests yet.
+- Tests cover business logic and one component; there are no end-to-end tests yet.

@@ -4,40 +4,43 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { SignInForm } from '@/features/auth';
 import { COLORS } from '@/shared/config/theme';
 import { Logo } from '@/shared/ui/logo';
-import { Wrapper } from '@/shared/ui/wrapper';
+
+const LOGO_SIZE = 50;
 
 export function SignInScreen() {
 	return (
-		<SafeAreaView style={styles.container}>
+		<SafeAreaView style={styles.screen}>
 			<ScrollView
-				style={{ flex: 1 }}
-				contentContainerStyle={styles.container}
+				style={styles.scroll}
+				contentContainerStyle={styles.content}
 				alwaysBounceVertical={false}
 				keyboardShouldPersistTaps='handled'
+				keyboardDismissMode='on-drag'
+				automaticallyAdjustKeyboardInsets
 			>
-				<Wrapper>
-					<View style={{ paddingTop: 80, gap: 40 }}>
-						<Logo
-							width={50}
-							height={50}
-							style={{
-								flexDirection: 'row',
-								alignItems: 'center',
-								justifyContent: 'center',
-								gap: 10,
-							}}
-						/>
-						<SignInForm />
-					</View>
-				</Wrapper>
+				<View style={styles.body}>
+					<Logo orientation='horizontal' iconSize={LOGO_SIZE} />
+					<SignInForm />
+				</View>
 			</ScrollView>
 		</SafeAreaView>
 	);
 }
 
 const styles = StyleSheet.create({
-	container: {
+	screen: {
 		flex: 1,
 		backgroundColor: COLORS.background,
+	},
+	scroll: {
+		flex: 1,
+	},
+	content: {
+		flexGrow: 1,
+		paddingHorizontal: 20,
+	},
+	body: {
+		gap: 40,
+		paddingTop: 80,
 	},
 });

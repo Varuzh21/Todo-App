@@ -3,6 +3,10 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { COLORS, FONTS, PALETTE } from '@/shared/config/theme';
 
+const DAY_SIZE = 36;
+const MIN_TOUCH_TARGET = 44;
+const DAY_HIT_SLOP = (MIN_TOUCH_TARGET - DAY_SIZE) / 2;
+
 interface CalendarDayProps {
 	date: Date;
 	isSelected: boolean;
@@ -25,6 +29,7 @@ export function CalendarDay({
 				accessibilityLabel={format(date, 'EEEE, MMMM d, yyyy')}
 				accessibilityState={{ selected: isSelected }}
 				android_disableSound
+				hitSlop={DAY_HIT_SLOP}
 				onPress={() => onPress(date)}
 				style={[
 					styles.day,
@@ -52,12 +57,12 @@ const styles = StyleSheet.create({
 		alignItems: 'center',
 	},
 	day: {
-		width: 36,
-		height: 36,
+		width: DAY_SIZE,
+		height: DAY_SIZE,
 		alignItems: 'center',
 		justifyContent: 'center',
 		borderWidth: 1,
-		borderRadius: 18,
+		borderRadius: DAY_SIZE / 2,
 		borderColor: 'transparent',
 	},
 	dayToday: {

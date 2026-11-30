@@ -1,1 +1,5 @@
-export { SignInScreen as default } from '@/screens/sign-in';
+import { SignInScreen } from '@/screens/sign-in';
+
+export default function SignIn() {
+	return <SignInScreen />;
+}

@@ -26,7 +26,7 @@ When an API isn't documented (e.g. `expo-router/js-top-tabs`), read its types in
 | Task storage    | `@react-native-async-storage/async-storage` (one JSON list per user)                                         |
 | Dates           | `date-fns` v4 (weeks start on Monday)                                                                        |
 | Lists           | `@shopify/flash-list` v2                                                                                     |
-| Bottom sheet    | `@expo/ui/community/bottom-sheet` (native sheet)                                                             |
+| Bottom sheet    | Expo Router form sheet route (`presentation: 'formSheet'`)                                                   |
 | Icons           | `react-native-svg` components (no SVG transformer)                                                           |
 | Lint / format   | Biome 2 (no ESLint, no Prettier)                                                                             |
 | Package manager | **bun** (`bun.lock`)                                                                                         |
@@ -45,11 +45,12 @@ bun run android               # build + run Android dev build
 bun run typecheck             # tsc --noEmit
 bun run check                 # Biome lint + format check
 bun run check:fix             # Biome auto-fix
+bun run test                  # Jest (jest-expo preset)
 bunx expo install --check     # dependency versions vs SDK
 bunx eas-cli <command>        # EAS CLI
 ```
 
-**Before declaring any task done: `bun run typecheck` and `bun run check` must pass.** If something needs runtime verification, run it on a simulator/emulator (see "Verifying on a device").
+**Before declaring any task done: `bun run typecheck`, `bun run check` and `bun run test` must pass.** If something needs runtime verification, run it on a simulator/emulator (see "Verifying on a device").
 
 ## Native code and builds
 
@@ -63,7 +64,7 @@ bunx eas-cli <command>        # EAS CLI
 
 - Profiles in `eas.json`: `development`, `development-simulator`, `preview`, `production` (with `environment: production`). `appVersionSource: remote`.
 - Workflows in `.eas/workflows/`: `create-development-builds.yml`, `publish-preview-update.yml` (OTA update on push, branch = `github.ref_name`), `deploy-to-production.yml` (on push to `main`: fingerprint → reuse build + OTA update, or build + submit).
-- `runtimeVersion` uses the **`fingerprint`** policy: an OTA update only reaches builds with the same native fingerprint, so adding a native module never sends new JS to an old binary. The production workflow uses the built-in `type: fingerprint` job (not a custom script) and validates with `bunx eas-cli@latest workflow:validate .eas/workflows/<file>.yml --non-interactive`.
+- `runtimeVersion` uses the **`fingerprint`** policy: an OTA update only reaches builds with the same native fingerprint, so adding a native module never sends new JS to an old binary. The production workflow computes the fingerprint in a custom step (`npx expo-updates fingerprint:generate` per platform) and passes it to `get-build` jobs. Validate workflows with `bunx eas-cli@latest workflow:validate .eas/workflows/<file>.yml --non-interactive`.
 - iOS device builds need a paid Apple Developer account and credentials (`bunx eas-cli credentials -p ios`); the simulator profile does not.
 
 ## Architecture: Feature-Sliced Design
@@ -80,13 +81,13 @@ src/
 
 Current slices:
 
-| Layer      | Slices                                                                                                                                                                                                                            |
-| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `screens`  | `welcome`, `sign-in`, `menu` (home dashboard), `task` (3 top-tab screens), `calendar`, `profile` (with Sign Out)                                                                                                                  |
-| `widgets`  | `tab-bar` (custom bottom tabs), `top-tab-bar` (custom top tabs), `task-list`, `calendar` (Day/Week/Month tabs, month grid)                                                                                                        |
-| `features` | `auth` (sign-in form, sign-out button), `create-task` (FAB, `useCreateTaskSheet`, sheet, form with due date, success view), `toggle-task` (`ToggleTaskCard`: tap to complete/undo), `edit-profile` (profile form, save to device) |
-| `entities` | `session` (signed-in state, `useUserId`), `task` (schema, AsyncStorage, queries, `TaskCard`), `user` (`/auth/me`, local profile, `userQueries.profile`)                                                                           |
-| `shared`   | `api` (axios, query client, token storage), `config` (theme, fonts), `lib/date` (`toDateKey`), `ui` (Button, Input, DateField, …, icons)                                                                                          |
+| Layer      | Slices                                                                                                                                                                                                                                                            |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `screens`  | `create-task` (form sheet screen), `error` (`ErrorScreen`, exported as `ErrorBoundary` from the root `_layout.tsx`), `welcome`, `sign-in`, `menu` (home dashboard), `task` (3 top-tab screens), `calendar`, `profile` (with Sign Out)                             |
+| `widgets`  | `tab-bar` (custom bottom tabs), `top-tab-bar` (custom top tabs), `task-list` (`TaskList`: the one task FlashList used by Menu and Calendar; `StatusTaskList` for the Task tabs, with `CreateTaskFab` over the list), `calendar` (Day/Week/Month tabs, month grid) |
+| `features` | `auth` (sign-in form, sign-out button), `create-task` (FAB, `useOpenCreateTask`, `CreateTaskPanel`: form with due date, then success view), `toggle-task` (`ToggleTaskCard`: tap to complete/undo), `edit-profile` (profile form, save to device)                 |
+| `entities` | `session` (signed-in state, `useUserId`), `task` (schema, AsyncStorage, queries, `TaskCard`), `user` (`/auth/me`, local profile, `userQueries.profile`)                                                                                                           |
+| `shared`   | `api` (axios, query client, token storage), `config` (theme, fonts), `lib/date` (`toDateKey`), `lib/status-bar` (`useStatusBar`), `ui` (Button, Input, DateField, …, icons)                                                                                       |
 
 Rules:
 
@@ -101,21 +102,33 @@ Rules:
 
 ```
 src/app/
-├── _layout.tsx           QueryClientProvider → SessionProvider → StatusBar(dark) → Stack
+├── _layout.tsx           QueryClientProvider → SessionProvider → StatusBar(dark) → Stack (auth guards only)
 ├── (auth)/               Stack, anchor 'index'
 │   ├── index.tsx         Welcome ("/" while signed out)
 │   └── sign-in.tsx
-└── (app)/                Tabs with custom TabBar, anchor 'index', backBehavior 'initialRoute'
-    ├── index.tsx         Menu tab  ("/"): home dashboard
-    ├── task/             TopTabs with custom TopTabBar + CreateTaskSheet overlay
-    │   ├── index.tsx     Behind Schedule ("/task")
-    │   ├── upcoming.tsx
-    │   └── completed.tsx
-    ├── calendar.tsx
-    └── profile.tsx
+└── (app)/                Stack (signed in), anchor '(tabs)'
+    ├── create-task.tsx   Form sheet over the tabs ("/create-task")
+    └── (tabs)/           Tabs with custom TabBar, anchor 'index', backBehavior 'initialRoute'
+        ├── index.tsx     Menu tab  ("/"): home dashboard
+        ├── task/         TopTabs with custom TopTabBar (each tab is a StatusTaskList with CreateTaskFab)
+        │   ├── index.tsx Behind Schedule ("/task")
+        │   ├── upcoming.tsx
+        │   └── completed.tsx
+        ├── calendar.tsx
+        └── profile.tsx
 ```
 
-- Route files are **one-line re-exports** from `screens`: `export { MenuScreen as default } from '@/screens/menu';`. Every file in `src/app` must default-export a component (empty files cause warnings).
+- Route files import their screen and **default-export a named wrapper component** (named after the screen without `Screen`):
+
+  ```tsx
+  import { WelcomeScreen } from '@/screens/welcome';
+
+  export default function Welcome() {
+  	return <WelcomeScreen />;
+  }
+  ```
+
+  Never `export { WelcomeScreen as default } from …`. Every file in `src/app` must default-export a component (empty files cause warnings). Named layout exports such as `export { ErrorScreen as ErrorBoundary }` in `_layout.tsx` stay re-exports.
 - Auth is done with **`Stack.Protected`** in the root layout: `guard={isSignedIn}` around `(app)`, `guard={!isSignedIn}` around `(auth)`, no `redirectTo`. Both groups have an `index.tsx` at `/`; only one group is available at a time, so `/` is the Welcome screen while signed out and the Menu tab while signed in. There is **no root `app/index.tsx` redirect** — the guards decide the first screen. Never navigate manually after sign-in/out; changing `isSignedIn` redirects.
 - Tabs with an `anchor` must use `backBehavior='initialRoute'`.
 - Custom tab bars (`widgets/tab-bar`, `widgets/top-tab-bar`): in expo-router 58 the `tabBar` props are `{ state, descriptors, emitter, navigateToTab, insets }` (no `navigation` prop). Emit `tabPress` (preventable) / `tabLongPress` through `emitter` and switch with `navigateToTab(route.key)`.
@@ -124,14 +137,14 @@ src/app/
 
 - Login: `POST /auth/login` with `{ username, password }` (DummyJSON uses username, not email). Demo account: `emilys` / `emilyspass`.
 - Tokens (`accessToken`, `refreshToken`, both validated as JWTs with Zod) are stored in **SecureStore** via `shared/api/token-storage.ts`.
-- `shared/api/axios.ts` interceptors: every request reads the access token and sends `Authorization: Bearer …`; a `401` triggers one `POST /auth/refresh` with the refresh token, saves new tokens and retries the original request once (`isRetry` flag, typed in `axios-config.d.ts`). If refresh fails, tokens are cleared.
+- `shared/api/axios.ts` interceptors: every request reads the access token and sends `Authorization: Bearer …`; a `401` triggers one `POST /auth/refresh` with the refresh token, saves new tokens and retries the original request once (`isRetry` flag, typed in `axios-config.d.ts`). Concurrent `401`s share one in-flight refresh. If the server rejects the refresh (any response, or tokens that fail Zod), tokens are cleared and `notifySessionExpired()` (`shared/api/session-expiry.ts`) tells `SessionProvider` to sign out; a network error keeps the tokens.
 - The login response's `id` is saved as the user id in SecureStore (`auth.user-id`) next to the tokens; tasks are stored per user id, so no `/auth/me` call is needed for them.
 - `entities/session/SessionProvider` reads the token and user id **synchronously** on first render (`getAccessTokenSync`, `getUserIdSync`) so the right screen shows without a flash. A token without a saved user id counts as signed out. It exposes `isSignedIn`, `userId`, `signIn({ accessToken, refreshToken, userId })`, `signOut()` (clears tokens, user id and the query cache). Consume it through `useSession()`; signed-in screens use `useUserId()` (throws when signed out).
-- Known gap: when the refresh fails, tokens are cleared but `isSignedIn` stays true until the app restarts.
 
 ## Data layer (TanStack Query)
 
-- `shared/api/query-client.ts`: `staleTime: 30_000`, `gcTime: 5 min`, TanStack's default query retries (3), mutations don't retry. No `focusManager`/`onlineManager` setup, so queries don't refetch when the app returns to the foreground and TanStack treats the device as always online.
+- `shared/api/query-client.ts`: `staleTime: 30_000`, `gcTime: 5 min`, TanStack's default query retries (3), mutations don't retry.
+- `shared/api/focus-manager.ts` connects `focusManager` to `AppState`, so stale queries refetch when the app returns to the foreground. There is no `onlineManager` (it needs a native network module), so TanStack treats the device as always online.
 - Each entity defines a **key factory with `queryOptions`** in `api/` (e.g. `taskQueries.all()`, `taskQueries.list()`, `userQueries.me()`). Reuse it for `useQuery`, `setQueryData`, `invalidateQueries`, `ensureQueryData`.
 - Query/mutation functions go through `api`, pass TanStack's `signal`, and **validate responses with Zod** (axios `data` is `any`).
 - **Tasks are local.** `entities/task/api/task-storage.ts` reads/writes one JSON list per user (`tasks.user-<id>`), validated with Zod on read. `taskQueries.list(userId)` and the create mutation use `networkMode: 'always'` — the default `'online'` would pause them offline. After a write, update the list with `setQueryData` (return `undefined` when the list isn't loaded). Every task mutation uses `scope: TASK_STORAGE_MUTATION_SCOPE` so read-modify-write saves run one at a time.
@@ -158,11 +171,11 @@ src/app/
 - `shared/ui/Button`: `label`, `icon`, `isLoading` (disables it); `style` is a plain `StyleProp<ViewStyle>`.
 - `shared/ui/Input`: `error` message, focus/error borders, built-in password eye toggle for `secureTextEntry`.
 - Icons are TSX components in `shared/ui/icons` using `currentColor`; pass `color`. Tab icons are named after their tabs (`MenuIcon`, `TaskIcon`, …).
-- Lists: **FlashList v2**. `contentContainerStyle` accepts only padding/background → use `ItemSeparatorComponent` for spacing and render empty states outside the list. v2 enables `maintainVisibleContentPosition` by default, which keeps items prepended at index 0 above the viewport — task lists pass `{ disabled: true }`. Keep `renderItem`/`keyExtractor` at module level, `memo` the item, no `key` on the item root, no `useState` in recycled items (use `useRecyclingState`).
-- Bottom sheets: `BottomSheetModal` + `BottomSheetView` from `@expo/ui/community/bottom-sheet` (`ref.present()` / `dismiss()`, `enablePanDownToClose`, `onDismiss`). No providers needed. Native background can't be customized. Open the create-task sheet with `useCreateTaskSheet()` (`openSheet` for any button, `sheetRef` for `<CreateTaskSheet>`); a render prop that calls `openSheet` during render breaks Biome's React Compiler rule.
+- Lists: **FlashList v2**. Use `ItemSeparatorComponent` for spacing. Loading and empty states go in `ListEmptyComponent` as the shared `<ListEmpty isPending message />` (Menu, Calendar and the Task tabs all do this); `TaskList` sets `contentContainerStyle` `flexGrow: 1` and `ListEmptyComponentStyle` `flex: 1`, so `ListEmpty` centers in the space below the header. v2 enables `maintainVisibleContentPosition` by default, which keeps items prepended at index 0 above the viewport — task lists pass `{ disabled: true }`. Keep `renderItem`/`keyExtractor` at module level, `memo` the item, no `key` on the item root, no `useState` in recycled items (use `useRecyclingState`).
+- Bottom sheets are **routes** presented by the native stack, not a sheet component: `src/app/(app)/create-task.tsx` is a sibling of the `(tabs)` group in the `(app)` `Stack` (Tabs can't present a sheet, so signed-in routes are a Stack wrapping the tabs; add new sheets or pushed screens there) with `presentation: 'formSheet'`, `sheetAllowedDetents: 'fitToContents'`, `sheetGrabberVisible` (iOS only), `sheetCornerRadius`. Open it with `useOpenCreateTask(defaultDueDate?)`, which pushes `/create-task?dueDate=yyyy-MM-dd`; the screen validates the param with Zod and closes with `router.back()`. With `'fitToContents'` the sheet's top-level view must not use `flex: 1` (Android then shows only the dimmed background). On Android, headers and nested stacks don't render in a sheet, and at most 3 detents are allowed — keep titles and actions in the content.
 - Date picker: `shared/ui/DateField` wraps `DateTimePicker` from `@expo/ui/community/datetime-picker`. iOS uses `display='compact'`; Android opens a dialog on mount, so `date-field.android.tsx` mounts it only while open.
 - Dropdowns: use `MenuView` from `@expo/ui/community/menu` (native menu; give it `width: '100%'` or it shrinks to its content). `@expo/ui/community/picker` is a **wheel** on iOS and does not fit inside a field row.
-- Status bar per screen: tab screens stay mounted, so don't render `<StatusBar />` in a tab screen; use `setStatusBarStyle` in `useFocusEffect` and restore `'dark'` on blur (see `screens/profile/model/use-light-status-bar.ts`).
+- Status bar per screen: tab screens stay mounted, so don't render `<StatusBar />` in a tab screen; use `StatusBar.setStyle` (from `expo-status-bar`; `setStatusBarStyle` is deprecated in SDK 58) in `useFocusEffect` and restore `'dark'` on blur — `useStatusBar(style)` from `@/shared/lib/status-bar` does this (Profile calls `useStatusBar('light')`).
 - Safe area: screens touching the top edge use `SafeAreaView`; screens inside a navigator bar must not (double padding). Custom bars use the `insets` from their props. `<StatusBar style='dark' />` is set once in the root layout.
 - On Android, `Pressable` tab items use `android_disableSound`.
 
@@ -172,6 +185,12 @@ src/app/
 - `interface` when extending a type, `type` otherwise; `import type` for type-only imports; derive types from Zod with `z.infer`.
 - Booleans start with `is/has/can/should`. Comments explain _why_, never commented-out code.
 - Biome: tabs, single quotes (JSX too), semicolons, trailing commas, `arrowParentheses: asNeeded`, line width 80, kebab-case filenames, `noDefaultExport` (off in `src/app`), `noImportCycles`, `useReactCompiler` (Rules of React).
+
+## Tests
+
+- Jest 30 with the `jest-expo` preset (`"jest"` in `package.json`) and React Native Testing Library v14 (`render` is async: `await render(...)`; matchers like `toBeChecked` load automatically). `tsconfig` sets `"types": ["jest"]`.
+- Tests sit next to the code as `<name>.test.ts(x)`. Never put a test file in `src/app` — every file there becomes a route.
+- Cover business logic (statuses, dates, mappers) with unit tests; components with Testing Library queries by role/label.
 
 ## Known limitations
 

@@ -15,8 +15,7 @@ export function isTaskInStatus(
 		case 'upcoming':
 			return !task.isCompleted && task.dueDate >= todayKey;
 		default: {
-			const unknownStatus: never = status;
-			throw new Error(`Unknown task status: ${unknownStatus}`);
+			throw new Error(`Unknown task status: ${status}`);
 		}
 	}
 }

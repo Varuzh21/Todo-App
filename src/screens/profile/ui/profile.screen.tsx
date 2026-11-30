@@ -1,17 +1,16 @@
-import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useUserId } from '@/entities/session';
-import { userQueries } from '@/entities/user';
 import { SignOutButton } from '@/features/auth';
 import { EditProfileForm } from '@/features/edit-profile';
 import { COLORS, PALETTE } from '@/shared/config/theme';
+import { useStatusBar } from '@/shared/lib/status-bar';
 import { Button } from '@/shared/ui/button';
-import { EmptyState } from '@/shared/ui/empty-state';
 
-import { useLightStatusBar } from '../model/use-light-status-bar';
+import { useProfile } from '../model/use-profile';
+import { EmptyState } from './empty-state';
 import { ProfileHeader } from './profile-header';
 
 const SCREEN_PADDING = 20;
@@ -19,15 +18,12 @@ const SCREEN_PADDING = 20;
 export function ProfileScreen() {
 	const userId = useUserId();
 	const insets = useSafeAreaInsets();
-	const [isEditing, setIsEditing] = useState(false);
-	const {
-		data: profile,
-		isPending,
-		isError,
-		refetch,
-	} = useQuery(userQueries.profile(userId));
 
-	useLightStatusBar();
+	const [isEditing, setIsEditing] = useState(false);
+
+	const { profile, isPending, isError, reloadProfile } = useProfile(userId);
+
+	useStatusBar('light');
 
 	function startEditing() {
 		setIsEditing(true);
@@ -64,7 +60,7 @@ export function ProfileScreen() {
 						{isError && !profile && (
 							<View style={styles.error}>
 								<EmptyState message="Couldn't load your profile" />
-								<Button label='Try Again' onPress={() => refetch()} />
+								<Button label='Try Again' onPress={reloadProfile} />
 							</View>
 						)}
 

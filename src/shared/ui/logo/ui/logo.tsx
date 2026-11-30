@@ -1,18 +1,33 @@
-import type { ComponentProps } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View, type ViewProps } from 'react-native';
 
 import { FONTS, PALETTE } from '@/shared/config/theme';
 import { LogoIcon } from '@/shared/ui/icons';
 
-interface LogoProps extends ComponentProps<View> {
-	width?: number;
-	height?: number;
+const DEFAULT_ICON_SIZE = 77;
+
+interface LogoProps extends ViewProps {
+	orientation?: 'vertical' | 'horizontal';
+	iconSize?: number;
 }
 
-export function Logo({ width = 77, height = 77, ...props }: LogoProps) {
+export function Logo({
+	orientation = 'vertical',
+	iconSize = DEFAULT_ICON_SIZE,
+	style,
+	...props
+}: LogoProps) {
+	const isHorizontal = orientation === 'horizontal';
+
 	return (
-		<View style={styles.container} {...props}>
-			<LogoIcon width={width} height={height} />
+		<View
+			style={[
+				styles.container,
+				isHorizontal ? styles.horizontal : styles.vertical,
+				style,
+			]}
+			{...props}
+		>
+			<LogoIcon width={iconSize} height={iconSize} />
 			<Text style={styles.title}>ToDo</Text>
 		</View>
 	);
@@ -21,7 +36,14 @@ export function Logo({ width = 77, height = 77, ...props }: LogoProps) {
 const styles = StyleSheet.create({
 	container: {
 		alignItems: 'center',
+	},
+	vertical: {
 		gap: 14,
+	},
+	horizontal: {
+		flexDirection: 'row',
+		justifyContent: 'center',
+		gap: 8,
 	},
 	title: {
 		fontFamily: FONTS.galanoSemiBold,

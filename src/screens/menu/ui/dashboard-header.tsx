@@ -14,7 +14,7 @@ export function DashboardHeader({ firstName }: DashboardHeaderProps) {
 
 	return (
 		<View style={styles.header}>
-			<Logo width={32} height={32} style={styles.logo} />
+			<Logo orientation='horizontal' iconSize={32} />
 			<View style={styles.greeting}>
 				<Text style={styles.greetingText}>{greeting}</Text>
 				{firstName && <Text style={styles.name}>{firstName}</Text>}
@@ -28,11 +28,6 @@ const styles = StyleSheet.create({
 		flexDirection: 'row',
 		alignItems: 'center',
 		justifyContent: 'space-between',
-	},
-	logo: {
-		flexDirection: 'row',
-		alignItems: 'center',
-		gap: 8,
 	},
 	greeting: {
 		alignItems: 'flex-end',

@@ -1,24 +1,21 @@
 import { Pressable, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-
 import { PALETTE } from '@/shared/config/theme';
 import { PlusIcon } from '@/shared/ui/icons';
+import { useOpenCreateTask } from '../model/use-open-create-task';
 
 const FAB_OFFSET = 20;
 
-interface CreateTaskFabProps {
-	onPress: () => void;
-}
-
-export function CreateTaskFab({ onPress }: CreateTaskFabProps) {
+export function CreateTaskFab() {
 	const insets = useSafeAreaInsets();
+	const openCreateTask = useOpenCreateTask();
 
 	return (
 		<Pressable
 			role='button'
 			accessibilityLabel='Create a task'
 			android_disableSound
-			onPress={onPress}
+			onPress={openCreateTask}
 			style={[styles.button, { right: insets.right + FAB_OFFSET }]}
 		>
 			<PlusIcon color={PALETTE.white} />
