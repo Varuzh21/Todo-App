@@ -1,11 +1,5 @@
 import type { PropsWithChildren } from 'react';
-import {
-	createContext,
-	useCallback,
-	useEffect,
-	useMemo,
-	useState,
-} from 'react';
+import { createContext, useCallback, useMemo, useState } from 'react';
 
 import {
 	type AuthTokens,
@@ -16,7 +10,6 @@ import {
 	queryClient,
 	saveTokens,
 	saveUserId,
-	subscribeToSessionExpiry,
 } from '@/shared/api';
 
 export type SignInPayload = AuthTokens & { userId: number };
@@ -53,8 +46,6 @@ export function SessionProvider({ children }: PropsWithChildren) {
 		queryClient.clear();
 		setUserId(null);
 	}, []);
-
-	useEffect(() => subscribeToSessionExpiry(signOut), [signOut]);
 
 	const value = useMemo<SessionContextValue>(
 		() => ({ isSignedIn, userId, signIn, signOut }),

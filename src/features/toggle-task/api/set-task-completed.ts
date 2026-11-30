@@ -1,6 +1,6 @@
 import { readTasks, type Task, writeTasks } from '@/entities/task';
 
-export type SetTaskCompletedInput = Pick<Task, 'userId' | 'isCompleted'> & {
+type SetTaskCompletedInput = Pick<Task, 'userId' | 'isCompleted'> & {
 	taskId: Task['id'];
 };
 
