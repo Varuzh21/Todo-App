@@ -102,19 +102,20 @@ Rules:
 
 ```
 src/app/
-├── _layout.tsx           QueryClientProvider → SessionProvider → StatusBar(dark) → Stack
-├── create-task.tsx       Form sheet over the tabs (signed in only)
+├── _layout.tsx           QueryClientProvider → SessionProvider → StatusBar(dark) → Stack (auth guards only)
 ├── (auth)/               Stack, anchor 'index'
 │   ├── index.tsx         Welcome ("/" while signed out)
 │   └── sign-in.tsx
-└── (app)/                Tabs with custom TabBar, anchor 'index', backBehavior 'initialRoute'
-    ├── index.tsx         Menu tab  ("/"): home dashboard
-    ├── task/             TopTabs with custom TopTabBar (each tab is a StatusTaskList with CreateTaskFab)
-    │   ├── index.tsx     Behind Schedule ("/task")
-    │   ├── upcoming.tsx
-    │   └── completed.tsx
-    ├── calendar.tsx
-    └── profile.tsx
+└── (app)/                Stack (signed in), anchor '(tabs)'
+    ├── create-task.tsx   Form sheet over the tabs ("/create-task")
+    └── (tabs)/           Tabs with custom TabBar, anchor 'index', backBehavior 'initialRoute'
+        ├── index.tsx     Menu tab  ("/"): home dashboard
+        ├── task/         TopTabs with custom TopTabBar (each tab is a StatusTaskList with CreateTaskFab)
+        │   ├── index.tsx Behind Schedule ("/task")
+        │   ├── upcoming.tsx
+        │   └── completed.tsx
+        ├── calendar.tsx
+        └── profile.tsx
 ```
 
 - Route files import their screen and **default-export a named wrapper component** (named after the screen without `Screen`):
@@ -171,7 +172,7 @@ src/app/
 - `shared/ui/Input`: `error` message, focus/error borders, built-in password eye toggle for `secureTextEntry`.
 - Icons are TSX components in `shared/ui/icons` using `currentColor`; pass `color`. Tab icons are named after their tabs (`MenuIcon`, `TaskIcon`, …).
 - Lists: **FlashList v2**. Use `ItemSeparatorComponent` for spacing. Loading and empty states go in `ListEmptyComponent` as the shared `<ListEmpty isPending message />` (Menu, Calendar and the Task tabs all do this); `TaskList` sets `contentContainerStyle` `flexGrow: 1` and `ListEmptyComponentStyle` `flex: 1`, so `ListEmpty` centers in the space below the header. v2 enables `maintainVisibleContentPosition` by default, which keeps items prepended at index 0 above the viewport — task lists pass `{ disabled: true }`. Keep `renderItem`/`keyExtractor` at module level, `memo` the item, no `key` on the item root, no `useState` in recycled items (use `useRecyclingState`).
-- Bottom sheets are **routes** presented by the native stack, not a sheet component: `src/app/create-task.tsx` is a sibling of `(app)` in the root `Stack` (inside the `isSignedIn` guard, since Tabs can't present a sheet) with `presentation: 'formSheet'`, `sheetAllowedDetents: 'fitToContents'`, `sheetGrabberVisible` (iOS only), `sheetCornerRadius`. Open it with `useOpenCreateTask(defaultDueDate?)`, which pushes `/create-task?dueDate=yyyy-MM-dd`; the screen validates the param with Zod and closes with `router.back()`. With `'fitToContents'` the sheet's top-level view must not use `flex: 1` (Android then shows only the dimmed background). On Android, headers and nested stacks don't render in a sheet, and at most 3 detents are allowed — keep titles and actions in the content.
+- Bottom sheets are **routes** presented by the native stack, not a sheet component: `src/app/(app)/create-task.tsx` is a sibling of the `(tabs)` group in the `(app)` `Stack` (Tabs can't present a sheet, so signed-in routes are a Stack wrapping the tabs; add new sheets or pushed screens there) with `presentation: 'formSheet'`, `sheetAllowedDetents: 'fitToContents'`, `sheetGrabberVisible` (iOS only), `sheetCornerRadius`. Open it with `useOpenCreateTask(defaultDueDate?)`, which pushes `/create-task?dueDate=yyyy-MM-dd`; the screen validates the param with Zod and closes with `router.back()`. With `'fitToContents'` the sheet's top-level view must not use `flex: 1` (Android then shows only the dimmed background). On Android, headers and nested stacks don't render in a sheet, and at most 3 detents are allowed — keep titles and actions in the content.
 - Date picker: `shared/ui/DateField` wraps `DateTimePicker` from `@expo/ui/community/datetime-picker`. iOS uses `display='compact'`; Android opens a dialog on mount, so `date-field.android.tsx` mounts it only while open.
 - Dropdowns: use `MenuView` from `@expo/ui/community/menu` (native menu; give it `width: '100%'` or it shrinks to its content). `@expo/ui/community/picker` is a **wheel** on iOS and does not fit inside a field row.
 - Status bar per screen: tab screens stay mounted, so don't render `<StatusBar />` in a tab screen; use `StatusBar.setStyle` (from `expo-status-bar`; `setStatusBarStyle` is deprecated in SDK 58) in `useFocusEffect` and restore `'dark'` on blur — `useStatusBar(style)` from `@/shared/lib/status-bar` does this (Profile calls `useStatusBar('light')`).

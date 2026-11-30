@@ -1,52 +1,26 @@
-import { Tabs } from 'expo-router';
+import { Stack } from 'expo-router';
+import { Platform } from 'react-native';
 
-import {
-	CalendarIcon,
-	MenuIcon,
-	ProfileIcon,
-	TaskIcon,
-} from '@/shared/ui/icons';
-import { TabBar } from '@/widgets/tab-bar';
+import { COLORS } from '@/shared/config/theme';
 
 export const unstable_settings = {
-	anchor: 'index',
+	anchor: '(tabs)',
 };
 
 export default function AppLayout() {
 	return (
-		<Tabs
-			backBehavior='initialRoute'
-			tabBar={props => <TabBar {...props} />}
-			screenOptions={{ headerShown: false }}
-		>
-			<Tabs.Screen
-				name='index'
+		<Stack screenOptions={{ headerShown: false }}>
+			<Stack.Screen name='(tabs)' />
+			<Stack.Screen
+				name='create-task'
 				options={{
-					title: 'Menu',
-					tabBarIcon: ({ color }) => <MenuIcon color={color} />,
+					presentation: 'formSheet',
+					sheetAllowedDetents: 'fitToContents',
+					sheetGrabberVisible: true,
+					sheetCornerRadius: Platform.OS === 'android' ? 24 : undefined,
+					contentStyle: { backgroundColor: COLORS.background },
 				}}
 			/>
-			<Tabs.Screen
-				name='task'
-				options={{
-					title: 'Task',
-					tabBarIcon: ({ color }) => <TaskIcon color={color} />,
-				}}
-			/>
-			<Tabs.Screen
-				name='calendar'
-				options={{
-					title: 'Calendar',
-					tabBarIcon: ({ color }) => <CalendarIcon color={color} />,
-				}}
-			/>
-			<Tabs.Screen
-				name='profile'
-				options={{
-					title: 'Profile',
-					tabBarIcon: ({ color }) => <ProfileIcon color={color} />,
-				}}
-			/>
-		</Tabs>
+		</Stack>
 	);
 }
